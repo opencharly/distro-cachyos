@@ -1,4 +1,4 @@
-# containerd-v4-egress — the egress-validation subject for the R10 bed
+# containerd-v4-egress — the egress-validation subject for the C11 bed
 # check-containerd-v4-egress-vm (opencharly/charly#929).
 #
 # The candy installs the containerd stack the CONTAINERD.md §3.1 host contract

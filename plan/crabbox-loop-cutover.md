@@ -81,7 +81,7 @@ org-fork release) + the host-backed storage volume + the priority-1 prewarm:
 - [nested-podman-run] PASS exit=0 (the baked --pull=never smoke found the
   prewarmed alpine);
 - health/ready 200, login/doctor/usage/leases PASS, 0.49.0-knob2 asserted live;
-- image-build/check-image/deploy/config/start/check-live/UPDATE (R10 fresh
+- image-build/check-image/deploy/config/start/check-live/UPDATE (C11 fresh
   rebuild)/rebuilds/cleanup all PASS; host clean after.
 
 Shipping state: the branch CRABBOX_LOCAL_CONTAINER_NO_HOSTNAME env + loop step
