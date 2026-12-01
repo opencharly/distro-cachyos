@@ -49,7 +49,7 @@ import:
     - arch: '@github.com/opencharly/distro-arch:v2026.326.1455'
     # The whisper image + its two beds moved to their owner repo (a bed lives with the
     # thing it tests); imported so this project still selects them in the umbrella roster.
-    - pod-whisper: '@github.com/opencharly/pod-whisper:v2026.331.0121'
+    - pod-whisper: '@github.com/opencharly/pod-whisper:v2026.335.1510'
     # The CDI POD base box. A pod takes its GPU driver from the HOST through the CDI
     # spec, so its image must bake NO driver user-space and carry NO nvidia-ctk.
     # v2026.329.2115 is the REQUIRE-FREE contract: the base composes layer-cdi, the
