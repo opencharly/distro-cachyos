@@ -758,7 +758,7 @@ check-charly-selftest-pod:
               # proven by the charly-mcp layer's own deploy-scope mcp checks
               # (mcp-charly-list-tools + mcp-charly-call-* assert box.build / box.list.boxes
               # are live tools), which run here as part of this bed's check-live — no
-              # duplicate surface check needed (C5).
+              # duplicate surface check needed (C4).
 
               context:
                 - runtime
@@ -770,7 +770,7 @@ check-charly-selftest-pod:
 # Proves cross-member addressing via ${HOST:<subject>} plus tree-position
 # placement end-to-end — the canonical "a different kind of deployment tests
 # another" case. The chrome member is brought up ALONGSIDE the root by
-# bringUpMembers (the shared deploy+check lifecycle, C5); it is an instrument,
+# bringUpMembers (the shared deploy+check lifecycle, C4); it is an instrument,
 # never check-live'd itself.
 check-githubrunner-pod:
     pod:
@@ -1322,7 +1322,7 @@ cachyos-vm:
                 - systemctl enable --now qemu-guest-agent
         # The recording surface (the instrument beds' screen capture): the distro
         # root carries ONE canonical spice channel + graphics + video set, inherited
-        # by every clone/deploy (C5 — no per-bed duplication).
+        # by every clone/deploy (C4 — no per-bed duplication).
         libvirt:
             devices:
                 channels: [{type: unix, name: org.qemu.guest_agent.0}, {type: spicevmc, name: com.redhat.spice.0}]
