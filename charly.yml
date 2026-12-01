@@ -62,7 +62,7 @@ discover:
       recursive: true
     - path: candy
       recursive: true
-# Disposable R10 test bed for the cachyos bootstrap VM (kind:check — the
+# Disposable C11 test bed for the cachyos bootstrap VM (kind:check — the
 # 2026-05 deploy→check unification moved repo-shipped disposable beds out of
 # deploy.yml). disposable: true is the sole authorization for the unattended
 # destroy+rebuild driven by `charly check run check-cachyos-vm`.
@@ -85,7 +85,7 @@ check-cachyos-vm:
         disposable: true
         lifecycle: dev
         description: Sole proof of the CachyOS pacstrap-from-scratch bootstrap VM booting AND the charly toolchain installing as a native pac package (charly via the `charly generate-packages` plugin + pacman -U), distinct from the Arch cloud-VM pac witness. Pacstrap-builds a CachyOS rootfs, boots it under UEFI, deploys the charly + dev-tools layers over SSH (the charly localpkg builds the charly package via the `charly generate-packages` plugin from the candy's `packaging:` section), then runs the baked charly-binary/version + dev-tools command/file/package checks.
-        # The cachyos bootstrap-VM R10 canary: pacstrap builds the cachyos rootfs
+        # The cachyos bootstrap-VM C11 canary: pacstrap builds the cachyos rootfs
         # from scratch, the guest boots, the charly candy deploys onto it (its
         # localpkg: builds the charly package via the `charly generate-packages`
         # plugin (sdk/packagekit) from the candy's `packaging:` section and
@@ -103,7 +103,7 @@ check-cachyos-vm:
         install_opts:
             allow_repo_changes: true
             allow_root_tasks: true
-# Disposable R10 bed for the charly package's systemd integration + the full
+# Disposable C11 bed for the charly package's systemd integration + the full
 # MCP surface on the CachyOS bootstrap VM (the HOST-install path): the charly
 # toolchain installs as a native pac package carrying the systemd units +
 # /etc/charly/charly.yml, the NON-AUTOSTARTING units start the MCP server on
@@ -122,7 +122,7 @@ check-cachyos-mcp-vm:
             candy (the deploy does systemctl enable --now on the non-autostarting
             packaged unit - the charly-native start), and exercises every MCP
             functionality (ping / list-tools / call) via proper mcp: checks - the
-            standing R10 gate for the host-install path. The non-autostarting
+            standing C11 gate for the host-install path. The non-autostarting
             contract (fresh-install is-enabled = disabled) is asserted by the
             per-distro install-tests.
         add_candy:
@@ -413,7 +413,7 @@ containerd-v4-vm:
                 # python3 (stdlib json + tomllib only) renders the egress-validated JSON
                 # pre-image to TOML and proves the rendered file parses.
                 - python
-# check-containerd-v4-egress-vm — the R10 bed opencharly/charly#929 records as
+# check-containerd-v4-egress-vm — the C11 bed opencharly/charly#929 records as
 # missing: the ONLY assembled bed that drives a config through the real
 # verb:egress validator. Three-step shape, so the bed fails on a tree whose
 # plugin-egress predates the #ContainerdConfigV4 arm:
@@ -605,7 +605,7 @@ check-containerd-v4-egress-vm:
                 fi
                 sudo stat -c 'guest-containerd-socket inode=%i mtime=%Y' /run/containerd-v4-egress/containerd.sock
                 echo SERVED-v4-config
-# Disposable R10 pod beds for the CachyOS GPU image family. Each drives the
+# Disposable C11 pod beds for the CachyOS GPU image family. Each drives the
 # full `charly check run` sequence (build → check box → deploy → check live →
 # fresh update → tear down) on the cachyos-namespace image of the same name.
 # Host ports are remapped into a dedicated 45xxx range so the beds never
@@ -758,7 +758,7 @@ check-charly-selftest-pod:
               # proven by the charly-mcp layer's own deploy-scope mcp checks
               # (mcp-charly-list-tools + mcp-charly-call-* assert box.build / box.list.boxes
               # are live tools), which run here as part of this bed's check-live — no
-              # duplicate surface check needed (R3).
+              # duplicate surface check needed (C5).
 
               context:
                 - runtime
@@ -770,7 +770,7 @@ check-charly-selftest-pod:
 # Proves cross-member addressing via ${HOST:<subject>} plus tree-position
 # placement end-to-end — the canonical "a different kind of deployment tests
 # another" case. The chrome member is brought up ALONGSIDE the root by
-# bringUpMembers (the shared deploy+check lifecycle, R3); it is an instrument,
+# bringUpMembers (the shared deploy+check lifecycle, C5); it is an instrument,
 # never check-live'd itself.
 check-githubrunner-pod:
     pod:
@@ -962,7 +962,7 @@ check-crabbox-e2e-pod:
 # check bed (a check bed IS a deploy marked `disposable: true`; there is no separate
 # `check:` block — /charly-check:check). So the flag makes an entity a roster bed by
 # construction: `/verify-beds` discovers every `disposable: true` entity and runs
-# `charly check run` on it. With the flag present, a routine R10 roster provisioned
+# `charly check run` on it. With the flag present, a routine C11 roster provisioned
 # this workstation unattended — 697s of `deploy-add` installing gstreamer, pipewire,
 # gtk4, ghostty and more as root, until it died in the chrome AUR builder.
 #
@@ -1153,9 +1153,9 @@ charly-cachyos-app:
                     H="$(getent passwd "$(id -u)" | cut -d: -f6)"
                     test -f "$H/.dsh/cordis.patch.yml" && grep -q 'ollama-cloud' "$H/.dsh/cordis.patch.yml"
                 in_container: false
-# Disposable R10 witness for the two pod-dsh candy refs that charly-cachyos-app
+# Disposable C11 witness for the two pod-dsh candy refs that charly-cachyos-app
 # composes. The profile itself is a `target: local` template whose host IS the
-# operator's real workstation, so the unattended R10 runs HERE, on the disposable
+# operator's real workstation, so the unattended C11 runs HERE, on the disposable
 # CachyOS bootstrap VM: this bed `add_candy`s the SAME two refs the profile adds,
 # installs them on a CachyOS guest over SSH, and then runs the SAME five probe
 # COMMANDS (the shell bodies below are byte-identical to the profile's probes),
@@ -1173,7 +1173,7 @@ check-dsh-cachyos-vm:
         disposable: true
         lifecycle: dev
         description: >-
-            Sole disposable R10 witness for the DeepSeek Harness family's
+            Sole disposable C11 witness for the DeepSeek Harness family's
             composition into charly-cachyos-app. Boots the CachyOS bootstrap VM and
             deploys the two pod-dsh candy refs the profile adds — the dsh CLI
             (@deepseek-ai/dsh 0.2.0-rc.2) and the dsh-TUI plugin, whose candy ships
@@ -1322,7 +1322,7 @@ cachyos-vm:
                 - systemctl enable --now qemu-guest-agent
         # The recording surface (the instrument beds' screen capture): the distro
         # root carries ONE canonical spice channel + graphics + video set, inherited
-        # by every clone/deploy (R3 — no per-bed duplication).
+        # by every clone/deploy (C5 — no per-bed duplication).
         libvirt:
             devices:
                 channels: [{type: unix, name: org.qemu.guest_agent.0}, {type: spicevmc, name: com.redhat.spice.0}]
@@ -1333,7 +1333,7 @@ check-vm-clone-base:
         from: cachyos-vm
         disposable: true
         lifecycle: dev
-        description: 'CachyOS VM-on-VM R10 base: provisions the cachyos VM, waits for sshd + cloud-init, captures the golden snapshot at install finalize for the clone bed.'
+        description: 'CachyOS VM-on-VM C11 base: provisions the cachyos VM, waits for sshd + cloud-init, captures the golden snapshot at install finalize for the clone bed.'
         snapshot:
             on_finalize: golden
             mode: external
@@ -1367,7 +1367,7 @@ check-vm-clone:
         from: check-vm-clone-base:golden
         disposable: true
         lifecycle: dev
-        description: 'CachyOS VM-on-VM R10 clone: deploys the base at its golden snapshot (from: name:tag — the unified clone spelling), probes the cloned guest with real ssh/command verbs to prove it boots and answers.'
+        description: 'CachyOS VM-on-VM C11 clone: deploys the base at its golden snapshot (from: name:tag — the unified clone spelling), probes the cloned guest with real ssh/command verbs to prove it boots and answers.'
         plan:
             - check: the cloned guest reports its hostname (in-guest command probe)
               id: cvc-clone-hostname
@@ -1445,7 +1445,7 @@ cachyos-bootstrap-vm-skill:
 # libkrun, loads the libkrunfw guest payload and needs /dev/kvm on the host it runs
 # on — none of which a pod lease can offer, so a pod bed would re-prove the containerd
 # contract under a different name rather than prove krun.
-# check-krun-host-vm — the R10 bed opencharly/layer-krun#6 records as owed.
+# check-krun-host-vm — the C11 bed opencharly/layer-krun#6 records as owed.
 #
 # WHAT IT PROVES, and why each check can FAIL for the defect it exists to prevent:
 #
@@ -1470,7 +1470,7 @@ check-krun-host-vm:
         disposable: true
         lifecycle: dev
         description: >-
-            R10 bed for the libkrun runtime host (opencharly/layer-krun#6): applies
+            C11 bed for the libkrun runtime host (opencharly/layer-krun#6): applies
             layer-krun to a disposable Arch guest and asserts the INSTALLED crun
             carries the krun handler's annotation vocabulary (not merely the
             +LIBKRUN flag), that the /usr/bin/krun entry point the containerd handler
@@ -1544,7 +1544,7 @@ check-krun-host-vm:
                 }
 
 # =============================================================================
-# check-cachyos-coder-tools-pod — the R10 bed for `cachyos-coder-tools`, and the COMPENSATING
+# check-cachyos-coder-tools-pod — the C11 bed for `cachyos-coder-tools`, and the COMPENSATING
 # gate for FOUR of the six layer candies the retired non-CachyOS coder boxes were the
 # only live proof of (opencharly/opencharly#1068): layer-pixi, layer-language-runtimes,
 # layer-typst, layer-github-actions. The other two cannot be compensated here:
@@ -1557,7 +1557,7 @@ check-krun-host-vm:
 # The coder trio in distro-fedora / distro-debian / distro-ubuntu was the single
 # gate for those six — no other bed in the org composes any of them, and each of
 # their own repos declares no pod:/vm: entity. Retiring the boxes without this bed
-# would leave six layer repos with no live proof at all (R7).
+# would leave six layer repos with no live proof at all (C8).
 #
 # WHY BINARY ASSERTIONS AND NOT JUST THE CANDY CHECKS: a candy whose per-distro
 # section silently no-ops on a distro still builds clean (sdk#453 — a layer's
@@ -1630,7 +1630,7 @@ check-clawsweeper-review-pod:
                 A check bed exports NO secret, so `OLLAMA_API_KEY` can never resolve here (the
                 runner resolves only its own auto-exported variables — a key guard in a check
                 step is a DEAD assertion), and the model leg is therefore not exercised in this
-                bed. It is never faked either (R8). What IS proven: the fixture exists, the
+                bed. It is never faked either (C9). What IS proven: the fixture exists, the
                 entrypoint's flag contract holds, `jq` is present, the engine reaches the model
                 boundary, and nothing fails on the image's own permissions.
               context: [runtime]
@@ -1673,14 +1673,14 @@ check-clawsweeper-review-pod:
                   printf '%s\n' "$out" | grep -q '"reports"'
                   echo REVIEW-ENGINE-REACHED-MODEL-BOUNDARY
         description: |
-            R10 proof of the review image: the engine converges, accepts an opencharly/* target
+            C11 proof of the review image: the engine converges, accepts an opencharly/* target
             through the profile overlay, and reaches the model boundary. The live model
             round-trip needs a key, which a check bed cannot supply — that leg is the advisory
             workflow's job (opencharly/.github `clawsweeper-review.yml`).
 
 
 # ---------------------------------------------------------------------------
-# THE R10 BED for opencharly/charly#1295 / opencharly/distro-cachyos#270.
+# THE C11 BED for opencharly/charly#1295 / opencharly/distro-cachyos#270.
 #
 # WHY THIS BED EXISTS: this project IMPORTS owner repos and can address their
 # boxes by namespace, but until opencharly/sdk#654 a box reached that way lost

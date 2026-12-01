@@ -59,7 +59,7 @@ krun-host:
             # NO containerd-handler or /dev/kvm check here, deliberately:
             #   * the handler is asserted by `layer-containerd`'s OWN runtime-context check
             #     (`containerd-krun-absent-before-config` + its PRESENCE sibling), so a second
-            #     assertion here would be the R2 duplication this box exists to avoid — and a
+            #     assertion here would be the C4 duplication this box exists to avoid — and a
             #     build-scope copy of it cannot see a running daemon anyway;
             #   * `/dev/kvm` is a property of the VENUE, not of the image, so it belongs to the
-            #     R10 bed that runs on the disposable guest.
+            #     C11 bed that runs on the disposable guest.
