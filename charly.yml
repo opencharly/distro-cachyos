@@ -109,7 +109,8 @@ check-cachyos-vm:
 # /etc/charly/charly.yml, the NON-AUTOSTARTING units start the MCP server on
 # demand, and every MCP functionality is exercised via proper mcp: checks
 # against the cachyos-vm's mcp_provide declaration (the substrate-neutral P4
-# resolution — the mcp: verb dials the host-forwarded port).
+# resolution — the mcp: verb dials the host port this bed publishes its `mcp`
+# endpoint at).
 check-cachyos-mcp-vm:
     vm:
         from: cachyos-vm
@@ -131,6 +132,22 @@ check-cachyos-mcp-vm:
         install_opts:
             allow_repo_changes: true
             allow_root_tasks: true
+        # The charly MCP server's port is this deployment's `mcp` endpoint,
+        # published on the FIXED host port 18765 so the host-side mcp: check verb
+        # (substrate-neutral resolution, P4) can dial it: the cachyos-vm
+        # mcp_provide URL (127.0.0.1:18765/mcp) is dialed from the host as-is,
+        # and the publication makes the host's 18765 reach the guest server. The
+        # SHIPPED unit binds 127.0.0.1 (the P3 host default, asserted by the
+        # systemd-system-unit check); the charly-mcp-enable candy writes a drop-in
+        # so the RUNNING server binds all interfaces — the published port arrives
+        # on the guest's external interface (normal inside a VM; the host system is
+        # the security boundary). Only this bed composes charly-mcp-enable, so only
+        # this bed provides and publishes the endpoint.
+        provide:
+            endpoint:
+                mcp: {port: 18765, protocol: http}
+        publish:
+            mcp: {port: 18765}
         plan:
             - check: the packaged system unit is installed and binds loopback only (P3 - the host default)
               id: systemd-system-unit
@@ -161,14 +178,14 @@ check-cachyos-mcp-vm:
               id: etc-charly-validates
               command:
                   command: charly box validate -C /etc/charly
-            - check: the MCP port is reachable from the host via the forwarded port
+            - check: the MCP port is reachable from the host via the published mcp endpoint
               id: mcp-port-reachable
               context: [runtime]
-              # The FIXED forwarded host port (the entity's 18765:18765 forward) —
-              # a literal, not a threaded env var: the check's ${...} variable
-              # surface is binary-dependent (the 1212 build threaded HOST_PORT, the
-              # 1226 build left it unresolved and SKIPped the step). The fixed
-              # forward is the merged design; the literal dials it deterministically.
+              # The FIXED host port the `mcp` endpoint is published at (publish:
+              # mcp: {port: 18765}) — a literal, not a threaded env var: the check's
+              # ${...} variable surface is binary-dependent (the 1212 build threaded
+              # HOST_PORT, the 1226 build left it unresolved and SKIPped the step).
+              # The literal dials the pinned publication deterministically.
               addr: 127.0.0.1:18765
               timeout: 30s
               # eventually: the guest server may still be starting when check-live
@@ -239,7 +256,7 @@ charly-mcp-enable:
               scope: system
               # The SHIPPED unit binds 127.0.0.1 (the P3 host default, asserted by
               # the bed's unit-file check). The host-side mcp: checks reach the
-              # server through the forwarded port (arrives on the VM's external
+              # server through the published port (arrives on the VM's external
               # interface), so the deploy plan below writes a systemd drop-in
               # overriding the runtime ExecStart to 0.0.0.0 — the shipped unit is
               # untouched, the running server binds all interfaces (normal inside
@@ -298,7 +315,6 @@ containerd-v4-vm:
         network:
             mode: user
         ssh:
-            port_auto: true
             key_source: generate
         cloud_init:
             timezone: UTC
@@ -881,8 +897,8 @@ charly-cachyos:
 #  charly-cachyos — the operator CachyOS workstation profile (kind:local
 #  template). Shared layers are pulled by GITHUB REFERENCE from the main
 #  opencharly repo; the cachyos-exclusive layers (ghostty, keepassxc-keyring,
-#  wheel-nopasswd) are vendored locally under candy/. The builder_image is a
-#  published OCI ref (arch-builder), not a layer.
+#  wheel-nopasswd) are vendored locally under candy/. The builder_image is the
+#  arch namespace's builder box (arch.arch-builder), built locally, not a layer.
 charly-cachyos-app:
     local:
         description: |
@@ -931,7 +947,7 @@ charly-cachyos-app:
             with_service: true
             allow_repo_changes: true
             allow_root_tasks: true
-            builder_image: ghcr.io/opencharly/arch-builder:2026.122.2252
+            builder_image: arch.arch-builder
         env:
             EDITOR: nvim
             PAGER: less
@@ -1084,10 +1100,10 @@ check-dsh-cachyos-vm:
             allow_root_tasks: true
             # The dsh candy ships a package.json (the npm builder installs
             # @deepseek-ai/dsh globally), so the guest deploy needs an npm-capable
-            # builder image — the same published OCI ref the charly-cachyos-app
-            # profile pins. Without it the walk fails: "no builder image for npm
-            # (candy=dsh)".
-            builder_image: ghcr.io/opencharly/arch-builder:2026.122.2252
+            # builder image: arch.arch-builder, the arch namespace's builder box the
+            # charly-cachyos-app profile names too, which the deploy builds locally.
+            # Without it the walk fails: "no builder image for npm (candy=dsh)".
+            builder_image: arch.arch-builder
         plan:
             - check: the dsh and dsh-tui launchers are installed in the npm global bin directory
               id: vm-dsh-cli-installed
@@ -1176,19 +1192,6 @@ cachyos-vm:
         firmware: uefi-insecure
         network:
             mode: user
-            # The charly MCP server's port, host-forwarded on a FIXED port so the
-            # host-side mcp: check verb (substrate-neutral resolution, P4) can dial
-            # it: the mcp_provide URL (127.0.0.1:18765/mcp) is dialed from the host
-            # as-is, and the fixed 18765:18765 forward makes the host's 18765 reach
-            # the guest server. The SHIPPED unit binds 127.0.0.1 (the P3 host
-            # default, asserted by the bed's unit-file check); the charly-mcp-enable
-            # candy writes a drop-in so the RUNNING server binds all interfaces — the
-            # forward arrives on the guest's external interface. (An auto: forward
-            # would need the unmerged check-env port threading; the fixed forward is
-            # the merged-products design — normal inside a VM, the host system is the
-            # security boundary.)
-            port_forwards:
-                - "18765:18765"
         # The MCP server this VM serves - the substrate-neutral mcp_provide
         # surface (P4): a kind:vm entity declares its MCP servers exactly like a
         # box does. The mcp: check verb resolves this declaration for VM/host
@@ -1197,14 +1200,13 @@ cachyos-vm:
             - name: charly
               url: "http://127.0.0.1:18765/mcp"
               transport: http
-              # Fixed-forward note: this URL's port (18765) is the FIXED host-forwarded
-              # port declared above (18765:18765), so the host-side mcp: verb dials the
-              # host loopback and reaches the guest server through the forward — no
-              # runtime port substitution needed (plugin-mcp's fromEnv-loopback rule
-              # dials host-local URLs as-is).
+              # Fixed-port note: this URL's port (18765) is the FIXED host port the
+              # check-cachyos-mcp-vm deployment publishes its `mcp` endpoint at, so
+              # the host-side mcp: verb dials the host loopback and reaches the guest
+              # server through the publication — no runtime port substitution needed
+              # (plugin-mcp's fromEnv-loopback rule dials host-local URLs as-is).
         ssh:
             user: cachy
-            port_auto: true
             key_source: generate
         cloud_init:
             # The cachy account (sudo NOPASSWD + /bin/bash + ssh key + wheel) is
@@ -1371,11 +1373,6 @@ check-krun-host-vm:
             and that /dev/kvm is present for the guest it will host.
         add_candy:
             - '@github.com/opencharly/layer-krun:v2026.314.0707'
-            # The bed deploys onto a VM, so the "vm" deploy substrate must be in this
-            # bed's own candy closure — measured: without it, `deploy add` fails with
-            # `the "vm" deploy substrate is not available in this project — its deploy
-            # plugin (plugin-deploy-vm) is not in the candy closure`.
-            - '@github.com/opencharly/plugin-deploy-vm/candy/plugin-deploy-vm:v2026.314.0712'
         install_opts:
             allow_repo_changes: true
             allow_root_tasks: true
