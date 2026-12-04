@@ -8,6 +8,9 @@
 clawsweeper-review:
     candy:
         base: cachyos
+        merge:
+            auto: false
+            max_mb: 128
         platform:
             - linux/amd64
         description: |

@@ -2,6 +2,11 @@ crabbox:
     candy:
         enabled: true
         base: cachyos
+        platform:
+            - linux/amd64
+        merge:
+            auto: false
+            max_mb: 128
         candy:
             - '@github.com/opencharly/layer-agent-forwarding:v2026.274.0608'
             - '@github.com/opencharly/layer-crabbox:v2026.293.1001'

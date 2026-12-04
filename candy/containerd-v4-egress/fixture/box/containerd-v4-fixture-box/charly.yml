@@ -5,6 +5,8 @@ containerd-v4-fixture-box:
     candy:
         description: scratch fixture box whose only payload is the version-4 containerd config step
         base: quay.io/fedora/fedora:43
+        platform:
+            - linux/amd64
         build:
             - rpm
         candy:

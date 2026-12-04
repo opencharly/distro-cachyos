@@ -2,6 +2,9 @@ githubrunner:
     candy:
         enabled: true
         base: cachyos
+        merge:
+            auto: false
+            max_mb: 128
         build:
             - pac
         platform:

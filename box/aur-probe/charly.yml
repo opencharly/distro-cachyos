@@ -10,6 +10,9 @@ aur-probe:
             `base: cachyos`, which routes `aur` to `arch.arch-builder`. A box that had to
             repeat that map would be the duplication this mechanism exists to remove.
         base: cachyos
+        merge:
+            auto: false
+            max_mb: 128
         platform:
             - linux/amd64
         build:

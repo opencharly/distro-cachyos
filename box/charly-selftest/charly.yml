@@ -1,6 +1,11 @@
 charly-selftest:
     candy:
         base: cachyos
+        platform:
+            - linux/amd64
+        merge:
+            auto: false
+            max_mb: 128
         build:
             - pac
         candy:

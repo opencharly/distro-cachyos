@@ -22,24 +22,8 @@
 #  Directly buildable: `charly box build cachyos` (from the parent repo:
 #  `charly -C box/cachyos box build cachyos`; anywhere:
 #  `charly --repo opencharly/distro-cachyos box build cachyos`).
-defaults:
-    platform:
-        - linux/amd64
-    tag: auto
-    registry: ghcr.io/opencharly
-    build:
-        - pac
-    # A builder map does not cross a namespace boundary (stated in box/cachyos), so a box
-    # composed FROM an import resolves its builder from THIS project, not from the
-    # imported repo. Declared here so podcdi.pod-cdi composes and builds.
-    builder:
-        aur: arch.arch-builder
-        cargo: arch.arch-builder
-        npm: arch.arch-builder
-        pixi: arch.arch-builder
-    merge:
-        auto: false
-        max_mb: 128
+default:
+    image_registry: ghcr.io/opencharly
 import:
     # The Arch base/builder stack lives in the opencharly/distro-arch submodule (2026-06
     # box inversion). cachyos-pacstrap-builder bases on arch.arch; the cachyos base
