@@ -84,17 +84,12 @@ check-cachyos-vm:
         from: cachyos-vm
         disposable: true
         lifecycle: dev
-        description: Sole proof of the CachyOS pacstrap-from-scratch bootstrap VM booting AND the charly toolchain installing as a native pac package (charly via the `charly generate-packages` plugin + pacman -U), distinct from the Arch cloud-VM pac witness. Pacstrap-builds a CachyOS rootfs, boots it under UEFI, deploys the charly + dev-tools layers over SSH (the charly localpkg builds the charly package via the `charly generate-packages` plugin from the candy's `packaging:` section), then runs the baked charly-binary/version + dev-tools command/file/package checks.
+        description: Sole proof of the CachyOS pacstrap-from-scratch bootstrap VM booting AND the charly toolchain installing as a native pac package (charly from the charly-arch package repository the layer-charly candy declares), distinct from the Arch cloud-VM pac witness. Pacstrap-builds a CachyOS rootfs, boots it under UEFI, deploys the charly + dev-tools layers over SSH, then runs the baked charly-binary/version + dev-tools command/file/package checks.
         # The cachyos bootstrap-VM C11 canary: pacstrap builds the cachyos rootfs
-        # from scratch, the guest boots, the charly candy deploys onto it (its
-        # localpkg: builds the charly package via the `charly generate-packages`
-        # plugin (sdk/packagekit) from the candy's `packaging:` section and
-        # `pacman -U`s it in — a failed install fails THIS bed at the deploy
-        # step), and the baked charly-binary/charly-version checks run on the guest.
-        # The explicit pac localpkg AUTO-RESOLVE assertion (pacman -U pulling the
-        # mandatory repo deps podman/libvirt/tailscale/gocryptfs) lives ONCE, on
-        # main's purpose-built `check-charly-vm` pac witness — the dedicated home for
-        # that assertion, so it is not duplicated across beds.
+        # from scratch, the guest boots, the charly candy deploys onto it (pacman
+        # installs the `charly` package from the charly-arch repository layer-charly
+        # declares — a failed install fails THIS bed at the deploy step), and the
+        # baked charly-binary/charly-version checks run on the guest.
         # dev-tools is composed here so this canary also validates the cachyos
         # workstation's core dev toolkit installs (golangci-lint / gopls / etc.).
         add_candy:
@@ -105,9 +100,10 @@ check-cachyos-vm:
             allow_root_tasks: true
 # Disposable C11 bed for the charly package's systemd integration + the full
 # MCP surface on the CachyOS bootstrap VM (the HOST-install path): the charly
-# toolchain installs as a native pac package carrying the systemd units +
-# /etc/charly/charly.yml, the NON-AUTOSTARTING units start the MCP server on
-# demand, and every MCP functionality is exercised via proper mcp: checks
+# toolchain installs as a native pac package carrying the systemd units and the
+# empty /etc/charly directory they run in, the bed places the project the units
+# serve at /etc/charly/charly.yml, the NON-AUTOSTARTING units start the MCP
+# server on demand, and every MCP functionality is exercised via proper mcp: checks
 # against the cachyos-vm's mcp_provide declaration (the substrate-neutral P4
 # resolution — the mcp: verb dials the host port this bed publishes its `mcp`
 # endpoint at).
@@ -117,11 +113,12 @@ check-cachyos-mcp-vm:
         disposable: true
         lifecycle: dev
         description: >-
-            Sole proof of the charly package's systemd units + /etc/charly/charly.yml +
-            the MCP server on a fresh CachyOS VM. Installs charly as a native pac
-            package (the shipped units + config), composes the charly-mcp-enable
-            candy (the deploy does systemctl enable --now on the non-autostarting
-            packaged unit - the charly-native start), and exercises every MCP
+            Sole proof of the charly package's systemd units + the MCP server on a
+            fresh CachyOS VM. Installs charly as a native pac package (the shipped
+            units and their /etc/charly working directory), composes the
+            charly-mcp-enable candy (it places the project the units serve at
+            /etc/charly/charly.yml, and the deploy does systemctl enable --now on the
+            non-autostarting packaged unit - the charly-native start), and exercises every MCP
             functionality (ping / list-tools / call) via proper mcp: checks - the
             standing C11 gate for the host-install path. The non-autostarting
             contract (fresh-install is-enabled = disabled) is asserted by the
@@ -169,12 +166,12 @@ check-cachyos-mcp-vm:
               timeout: 30s
               eventually: 60s
               retry_interval: 3s
-            - check: the system-wide /etc/charly/charly.yml is shipped
+            - check: the project the bed placed at /etc/charly/charly.yml is present
               id: etc-charly-config
               file:
                   file: /etc/charly/charly.yml
                   exists: true
-            - check: the shipped config validates as a project
+            - check: the placed /etc/charly project validates
               id: etc-charly-validates
               command:
                   command: charly box validate -C /etc/charly
@@ -221,7 +218,7 @@ check-cachyos-mcp-vm:
               exit_status: 0
               stdout:
                   - matches: '[0-9]{4}\.[0-9]+'
-            - check: box.list.boxes resolves the /etc/charly project locally (no network fallback)
+            - check: box.list.boxes resolves the placed /etc/charly project locally (no network fallback)
               id: mcp-charly-call-list-boxes
               mcp:
                   method: call
@@ -239,14 +236,16 @@ check-cachyos-mcp-vm:
 charly-mcp-enable:
     candy:
         description: >-
-            Enables + starts the packaged charly-mcp unit on this deployment
-            (systemctl enable --now via the use_packaged service declaration).
-            The units ship non-autostarting; this candy is the bed's explicit,
-            charly-native start for the MCP checks.
+            Places the project the packaged charly-mcp unit serves at
+            /etc/charly/charly.yml, then enables + starts the unit on this
+            deployment (systemctl enable --now via the use_packaged service
+            declaration). The package ships the units non-autostarting and their
+            /etc/charly working directory empty; this candy is the bed's explicit,
+            charly-native setup and start for the MCP checks.
         # The use_packaged service requires the candy to declare the package that
-        # provides the unit — the charly package (installed by the layer-charly
-        # localpkg; the enable candy re-declares it so the service resolution has
-        # its provider).
+        # provides the unit — the charly package (installed from the charly-arch
+        # repository by layer-charly; the enable candy re-declares it so the
+        # service resolution has its provider).
         package:
             - charly
         service:
@@ -268,6 +267,16 @@ charly-mcp-enable:
               # — the root command step + restart is the working bed-side
               # mechanism.
         plan:
+            # `charly mcp serve` serves the project in its working directory, and the
+            # package ships /etc/charly empty: the operator places that project. The
+            # bed places a minimal one, so the server starts and the checks resolve it.
+            - run: place the minimal project the packaged charly-mcp unit serves at /etc/charly/charly.yml
+              id: place-etc-charly-project
+              command:
+                  command: |
+                      install -d -m 0755 /etc/charly
+                      printf '%s\n' '# The project the packaged charly-mcp units serve (WorkingDirectory=/etc/charly).' 'discover: []' > /etc/charly/charly.yml
+                      chmod 0644 /etc/charly/charly.yml
             - run: write the all-interfaces drop-in (a root command step — the run:file step's provision ran as the guest user, mkdir Permission-denied, R1ed)
               id: write-bind-dropin
               command:
@@ -279,6 +288,12 @@ charly-mcp-enable:
               id: restart-mcp
               command:
                   command: systemctl daemon-reload && systemctl restart charly-mcp
+            - check: the placed /etc/charly project is present
+              id: etc-charly-project-placed
+              file:
+                  file: /etc/charly/charly.yml
+                  exists: true
+                  contains: "discover: []"
             - check: the packaged charly-mcp unit is installed (the service declaration enables it)
               id: charly-mcp-unit-present
               file:
@@ -1372,7 +1387,7 @@ check-krun-host-vm:
             names exists, that libkrun 1.x and libkrunfw resolve through the loader,
             and that /dev/kvm is present for the guest it will host.
         add_candy:
-            - '@github.com/opencharly/layer-krun:v2026.314.0707'
+            - '@github.com/opencharly/layer-krun:v2026.338.0257'
         install_opts:
             allow_repo_changes: true
             allow_root_tasks: true
