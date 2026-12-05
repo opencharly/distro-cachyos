@@ -20,8 +20,7 @@ clawsweeper-review:
             Advisory only — it never gates a merge.
         candy:
             # Pinned by the layer's release tag, like every other @github ref in this repo.
-            # v2026.320.1554 is the release that added the candy's `arch:` package set and
-            # fixed its Ubuntu ICU pin — i.e. the first tag whose dependency set is expressible
-            # on this base at all. Before it the candy declared only `ubuntu:`, so an image
-            # composed here installed no dependencies and died at the Node step.
-            - '@github.com/opencharly/layer-clawsweeper/candy/clawsweeper-review:v2026.320.1554'
+            # This release declares the candy's `arch:` package set, so its dependencies
+            # install on this base, and its read-only checks run as the image user, so they
+            # pass in a check-box container that grants no sudo.
+            - '@github.com/opencharly/layer-clawsweeper/candy/clawsweeper-review:v2026.339.1745'
