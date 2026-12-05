@@ -22,24 +22,8 @@
 #  Directly buildable: `charly box build cachyos` (from the parent repo:
 #  `charly -C box/cachyos box build cachyos`; anywhere:
 #  `charly --repo opencharly/distro-cachyos box build cachyos`).
-defaults:
-    platform:
-        - linux/amd64
-    tag: auto
-    registry: ghcr.io/opencharly
-    build:
-        - pac
-    # A builder map does not cross a namespace boundary (stated in box/cachyos), so a box
-    # composed FROM an import resolves its builder from THIS project, not from the
-    # imported repo. Declared here so podcdi.pod-cdi composes and builds.
-    builder:
-        aur: arch.arch-builder
-        cargo: arch.arch-builder
-        npm: arch.arch-builder
-        pixi: arch.arch-builder
-    merge:
-        auto: false
-        max_mb: 128
+default:
+    image_registry: ghcr.io/opencharly
 import:
     # The Arch base/builder stack lives in the opencharly/distro-arch submodule (2026-06
     # box inversion). cachyos-pacstrap-builder bases on arch.arch; the cachyos base
@@ -84,17 +68,12 @@ check-cachyos-vm:
         from: cachyos-vm
         disposable: true
         lifecycle: dev
-        description: Sole proof of the CachyOS pacstrap-from-scratch bootstrap VM booting AND the charly toolchain installing as a native pac package (charly via the `charly generate-packages` plugin + pacman -U), distinct from the Arch cloud-VM pac witness. Pacstrap-builds a CachyOS rootfs, boots it under UEFI, deploys the charly + dev-tools layers over SSH (the charly localpkg builds the charly package via the `charly generate-packages` plugin from the candy's `packaging:` section), then runs the baked charly-binary/version + dev-tools command/file/package checks.
+        description: Sole proof of the CachyOS pacstrap-from-scratch bootstrap VM booting AND the charly toolchain installing as a native pac package (charly from the charly-arch package repository the layer-charly candy declares), distinct from the Arch cloud-VM pac witness. Pacstrap-builds a CachyOS rootfs, boots it under UEFI, deploys the charly + dev-tools layers over SSH, then runs the baked charly-binary/version + dev-tools command/file/package checks.
         # The cachyos bootstrap-VM C11 canary: pacstrap builds the cachyos rootfs
-        # from scratch, the guest boots, the charly candy deploys onto it (its
-        # localpkg: builds the charly package via the `charly generate-packages`
-        # plugin (sdk/packagekit) from the candy's `packaging:` section and
-        # `pacman -U`s it in — a failed install fails THIS bed at the deploy
-        # step), and the baked charly-binary/charly-version checks run on the guest.
-        # The explicit pac localpkg AUTO-RESOLVE assertion (pacman -U pulling the
-        # mandatory repo deps podman/libvirt/tailscale/gocryptfs) lives ONCE, on
-        # main's purpose-built `check-charly-vm` pac witness — the dedicated home for
-        # that assertion, so it is not duplicated across beds.
+        # from scratch, the guest boots, the charly candy deploys onto it (pacman
+        # installs the `charly` package from the charly-arch repository layer-charly
+        # declares — a failed install fails THIS bed at the deploy step), and the
+        # baked charly-binary/charly-version checks run on the guest.
         # dev-tools is composed here so this canary also validates the cachyos
         # workstation's core dev toolkit installs (golangci-lint / gopls / etc.).
         add_candy:
@@ -105,22 +84,25 @@ check-cachyos-vm:
             allow_root_tasks: true
 # Disposable C11 bed for the charly package's systemd integration + the full
 # MCP surface on the CachyOS bootstrap VM (the HOST-install path): the charly
-# toolchain installs as a native pac package carrying the systemd units +
-# /etc/charly/charly.yml, the NON-AUTOSTARTING units start the MCP server on
-# demand, and every MCP functionality is exercised via proper mcp: checks
+# toolchain installs as a native pac package carrying the systemd units and the
+# empty /etc/charly directory they run in, the bed places the project the units
+# serve at /etc/charly/charly.yml, the NON-AUTOSTARTING units start the MCP
+# server on demand, and every MCP functionality is exercised via proper mcp: checks
 # against the cachyos-vm's mcp_provide declaration (the substrate-neutral P4
-# resolution — the mcp: verb dials the host-forwarded port).
+# resolution — the mcp: verb dials the host port this bed publishes its `mcp`
+# endpoint at).
 check-cachyos-mcp-vm:
     vm:
         from: cachyos-vm
         disposable: true
         lifecycle: dev
         description: >-
-            Sole proof of the charly package's systemd units + /etc/charly/charly.yml +
-            the MCP server on a fresh CachyOS VM. Installs charly as a native pac
-            package (the shipped units + config), composes the charly-mcp-enable
-            candy (the deploy does systemctl enable --now on the non-autostarting
-            packaged unit - the charly-native start), and exercises every MCP
+            Sole proof of the charly package's systemd units + the MCP server on a
+            fresh CachyOS VM. Installs charly as a native pac package (the shipped
+            units and their /etc/charly working directory), composes the
+            charly-mcp-enable candy (it places the project the units serve at
+            /etc/charly/charly.yml, and the deploy does systemctl enable --now on the
+            non-autostarting packaged unit - the charly-native start), and exercises every MCP
             functionality (ping / list-tools / call) via proper mcp: checks - the
             standing C11 gate for the host-install path. The non-autostarting
             contract (fresh-install is-enabled = disabled) is asserted by the
@@ -131,6 +113,22 @@ check-cachyos-mcp-vm:
         install_opts:
             allow_repo_changes: true
             allow_root_tasks: true
+        # The charly MCP server's port is this deployment's `mcp` endpoint,
+        # published on the FIXED host port 18765 so the host-side mcp: check verb
+        # (substrate-neutral resolution, P4) can dial it: the cachyos-vm
+        # mcp_provide URL (127.0.0.1:18765/mcp) is dialed from the host as-is,
+        # and the publication makes the host's 18765 reach the guest server. The
+        # SHIPPED unit binds 127.0.0.1 (the P3 host default, asserted by the
+        # systemd-system-unit check); the charly-mcp-enable candy writes a drop-in
+        # so the RUNNING server binds all interfaces — the published port arrives
+        # on the guest's external interface (normal inside a VM; the host system is
+        # the security boundary). Only this bed composes charly-mcp-enable, so only
+        # this bed provides and publishes the endpoint.
+        provide:
+            endpoint:
+                mcp: {port: 18765, protocol: http}
+        publish:
+            mcp: {port: 18765}
         plan:
             - check: the packaged system unit is installed and binds loopback only (P3 - the host default)
               id: systemd-system-unit
@@ -152,23 +150,23 @@ check-cachyos-mcp-vm:
               timeout: 30s
               eventually: 60s
               retry_interval: 3s
-            - check: the system-wide /etc/charly/charly.yml is shipped
+            - check: the project the bed placed at /etc/charly/charly.yml is present
               id: etc-charly-config
               file:
                   file: /etc/charly/charly.yml
                   exists: true
-            - check: the shipped config validates as a project
+            - check: the placed /etc/charly project validates
               id: etc-charly-validates
               command:
                   command: charly box validate -C /etc/charly
-            - check: the MCP port is reachable from the host via the forwarded port
+            - check: the MCP port is reachable from the host via the published mcp endpoint
               id: mcp-port-reachable
               context: [runtime]
-              # The FIXED forwarded host port (the entity's 18765:18765 forward) —
-              # a literal, not a threaded env var: the check's ${...} variable
-              # surface is binary-dependent (the 1212 build threaded HOST_PORT, the
-              # 1226 build left it unresolved and SKIPped the step). The fixed
-              # forward is the merged design; the literal dials it deterministically.
+              # The FIXED host port the `mcp` endpoint is published at (publish:
+              # mcp: {port: 18765}) — a literal, not a threaded env var: the check's
+              # ${...} variable surface is binary-dependent (the 1212 build threaded
+              # HOST_PORT, the 1226 build left it unresolved and SKIPped the step).
+              # The literal dials the pinned publication deterministically.
               addr: 127.0.0.1:18765
               timeout: 30s
               # eventually: the guest server may still be starting when check-live
@@ -204,7 +202,7 @@ check-cachyos-mcp-vm:
               exit_status: 0
               stdout:
                   - matches: '[0-9]{4}\.[0-9]+'
-            - check: box.list.boxes resolves the /etc/charly project locally (no network fallback)
+            - check: box.list.boxes resolves the placed /etc/charly project locally (no network fallback)
               id: mcp-charly-call-list-boxes
               mcp:
                   method: call
@@ -222,14 +220,16 @@ check-cachyos-mcp-vm:
 charly-mcp-enable:
     candy:
         description: >-
-            Enables + starts the packaged charly-mcp unit on this deployment
-            (systemctl enable --now via the use_packaged service declaration).
-            The units ship non-autostarting; this candy is the bed's explicit,
-            charly-native start for the MCP checks.
+            Places the project the packaged charly-mcp unit serves at
+            /etc/charly/charly.yml, then enables + starts the unit on this
+            deployment (systemctl enable --now via the use_packaged service
+            declaration). The package ships the units non-autostarting and their
+            /etc/charly working directory empty; this candy is the bed's explicit,
+            charly-native setup and start for the MCP checks.
         # The use_packaged service requires the candy to declare the package that
-        # provides the unit — the charly package (installed by the layer-charly
-        # localpkg; the enable candy re-declares it so the service resolution has
-        # its provider).
+        # provides the unit — the charly package (installed from the charly-arch
+        # repository by layer-charly; the enable candy re-declares it so the
+        # service resolution has its provider).
         package:
             - charly
         service:
@@ -239,7 +239,7 @@ charly-mcp-enable:
               scope: system
               # The SHIPPED unit binds 127.0.0.1 (the P3 host default, asserted by
               # the bed's unit-file check). The host-side mcp: checks reach the
-              # server through the forwarded port (arrives on the VM's external
+              # server through the published port (arrives on the VM's external
               # interface), so the deploy plan below writes a systemd drop-in
               # overriding the runtime ExecStart to 0.0.0.0 — the shipped unit is
               # untouched, the running server binds all interfaces (normal inside
@@ -251,6 +251,16 @@ charly-mcp-enable:
               # — the root command step + restart is the working bed-side
               # mechanism.
         plan:
+            # `charly mcp serve` serves the project in its working directory, and the
+            # package ships /etc/charly empty: the operator places that project. The
+            # bed places a minimal one, so the server starts and the checks resolve it.
+            - run: place the minimal project the packaged charly-mcp unit serves at /etc/charly/charly.yml
+              id: place-etc-charly-project
+              command:
+                  command: |
+                      install -d -m 0755 /etc/charly
+                      printf '%s\n' '# The project the packaged charly-mcp units serve (WorkingDirectory=/etc/charly).' 'discover: []' > /etc/charly/charly.yml
+                      chmod 0644 /etc/charly/charly.yml
             - run: write the all-interfaces drop-in (a root command step — the run:file step's provision ran as the guest user, mkdir Permission-denied, R1ed)
               id: write-bind-dropin
               command:
@@ -262,6 +272,12 @@ charly-mcp-enable:
               id: restart-mcp
               command:
                   command: systemctl daemon-reload && systemctl restart charly-mcp
+            - check: the placed /etc/charly project is present
+              id: etc-charly-project-placed
+              file:
+                  file: /etc/charly/charly.yml
+                  exists: true
+                  contains: "discover: []"
             - check: the packaged charly-mcp unit is installed (the service declaration enables it)
               id: charly-mcp-unit-present
               file:
@@ -298,7 +314,6 @@ containerd-v4-vm:
         network:
             mode: user
         ssh:
-            port_auto: true
             key_source: generate
         cloud_init:
             timezone: UTC
@@ -881,8 +896,8 @@ charly-cachyos:
 #  charly-cachyos — the operator CachyOS workstation profile (kind:local
 #  template). Shared layers are pulled by GITHUB REFERENCE from the main
 #  opencharly repo; the cachyos-exclusive layers (ghostty, keepassxc-keyring,
-#  wheel-nopasswd) are vendored locally under candy/. The builder_image is a
-#  published OCI ref (arch-builder), not a layer.
+#  wheel-nopasswd) are vendored locally under candy/. The builder_image is the
+#  arch namespace's builder box (arch.arch-builder), built locally, not a layer.
 charly-cachyos-app:
     local:
         description: |
@@ -899,7 +914,8 @@ charly-cachyos-app:
             - '@github.com/opencharly/layer-gh:v2026.272.0136'
             - '@github.com/opencharly/layer-pre-commit:v2026.274.0641'
             - '@github.com/opencharly/layer-tmux:v2026.272.0425'
-            - '@github.com/opencharly/layer-direnv:v2026.272.0057'
+            # layer-direnv's checks hold in this local venue as well as in an image.
+            - '@github.com/opencharly/layer-direnv:v2026.339.1643'
             - '@github.com/opencharly/layer-gnupg:v2026.272.0138'
             - '@github.com/opencharly/layer-keepassxc:v2026.272.0232'
             - keepassxc-keyring
@@ -931,7 +947,7 @@ charly-cachyos-app:
             with_service: true
             allow_repo_changes: true
             allow_root_tasks: true
-            builder_image: ghcr.io/opencharly/arch-builder:2026.122.2252
+            builder_image: arch.arch-builder
         env:
             EDITOR: nvim
             PAGER: less
@@ -1084,10 +1100,10 @@ check-dsh-cachyos-vm:
             allow_root_tasks: true
             # The dsh candy ships a package.json (the npm builder installs
             # @deepseek-ai/dsh globally), so the guest deploy needs an npm-capable
-            # builder image — the same published OCI ref the charly-cachyos-app
-            # profile pins. Without it the walk fails: "no builder image for npm
-            # (candy=dsh)".
-            builder_image: ghcr.io/opencharly/arch-builder:2026.122.2252
+            # builder image: arch.arch-builder, the arch namespace's builder box the
+            # charly-cachyos-app profile names too, which the deploy builds locally.
+            # Without it the walk fails: "no builder image for npm (candy=dsh)".
+            builder_image: arch.arch-builder
         plan:
             - check: the dsh and dsh-tui launchers are installed in the npm global bin directory
               id: vm-dsh-cli-installed
@@ -1176,19 +1192,6 @@ cachyos-vm:
         firmware: uefi-insecure
         network:
             mode: user
-            # The charly MCP server's port, host-forwarded on a FIXED port so the
-            # host-side mcp: check verb (substrate-neutral resolution, P4) can dial
-            # it: the mcp_provide URL (127.0.0.1:18765/mcp) is dialed from the host
-            # as-is, and the fixed 18765:18765 forward makes the host's 18765 reach
-            # the guest server. The SHIPPED unit binds 127.0.0.1 (the P3 host
-            # default, asserted by the bed's unit-file check); the charly-mcp-enable
-            # candy writes a drop-in so the RUNNING server binds all interfaces — the
-            # forward arrives on the guest's external interface. (An auto: forward
-            # would need the unmerged check-env port threading; the fixed forward is
-            # the merged-products design — normal inside a VM, the host system is the
-            # security boundary.)
-            port_forwards:
-                - "18765:18765"
         # The MCP server this VM serves - the substrate-neutral mcp_provide
         # surface (P4): a kind:vm entity declares its MCP servers exactly like a
         # box does. The mcp: check verb resolves this declaration for VM/host
@@ -1197,14 +1200,13 @@ cachyos-vm:
             - name: charly
               url: "http://127.0.0.1:18765/mcp"
               transport: http
-              # Fixed-forward note: this URL's port (18765) is the FIXED host-forwarded
-              # port declared above (18765:18765), so the host-side mcp: verb dials the
-              # host loopback and reaches the guest server through the forward — no
-              # runtime port substitution needed (plugin-mcp's fromEnv-loopback rule
-              # dials host-local URLs as-is).
+              # Fixed-port note: this URL's port (18765) is the FIXED host port the
+              # check-cachyos-mcp-vm deployment publishes its `mcp` endpoint at, so
+              # the host-side mcp: verb dials the host loopback and reaches the guest
+              # server through the publication — no runtime port substitution needed
+              # (plugin-mcp's fromEnv-loopback rule dials host-local URLs as-is).
         ssh:
             user: cachy
-            port_auto: true
             key_source: generate
         cloud_init:
             # The cachy account (sudo NOPASSWD + /bin/bash + ssh key + wheel) is
@@ -1370,12 +1372,7 @@ check-krun-host-vm:
             names exists, that libkrun 1.x and libkrunfw resolve through the loader,
             and that /dev/kvm is present for the guest it will host.
         add_candy:
-            - '@github.com/opencharly/layer-krun:v2026.314.0707'
-            # The bed deploys onto a VM, so the "vm" deploy substrate must be in this
-            # bed's own candy closure — measured: without it, `deploy add` fails with
-            # `the "vm" deploy substrate is not available in this project — its deploy
-            # plugin (plugin-deploy-vm) is not in the candy closure`.
-            - '@github.com/opencharly/plugin-deploy-vm/candy/plugin-deploy-vm:v2026.314.0712'
+            - '@github.com/opencharly/layer-krun:v2026.338.0257'
         install_opts:
             allow_repo_changes: true
             allow_root_tasks: true

@@ -32,6 +32,9 @@ cachyos-coder-tools:
         # repository driven by dnf/rpmkeys/rpm -E %fedora with no Arch analogue, so it keeps
         # its own minimal Fedora bed (distro-fedora's fedora-rpmfusion).
         base: cachyos
+        merge:
+            auto: false
+            max_mb: 128
         platform:
             - linux/amd64
         description: |

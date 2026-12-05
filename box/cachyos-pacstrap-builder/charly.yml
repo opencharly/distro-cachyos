@@ -4,6 +4,11 @@ cachyos-pacstrap-builder:
         # the `arch` import namespace. Its only layer (pacstrap-builder) is pulled by
         # github reference (a main-repo candy, shared with arch-pacstrap-builder).
         base: arch.arch
+        platform:
+            - linux/amd64
+        merge:
+            auto: false
+            max_mb: 128
         build:
             - pac
         distro:

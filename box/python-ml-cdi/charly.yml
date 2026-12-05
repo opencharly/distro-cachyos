@@ -1,6 +1,16 @@
 python-ml-cdi:
     candy:
         base: podcdi.pod-cdi
+        merge:
+            auto: false
+            max_mb: 128
+        # A builder map does not cross a namespace boundary (stated in box/cachyos), so this box,
+        # composed FROM the podcdi import, resolves its builders from THIS project.
+        builder:
+            aur: arch.arch-builder
+            cargo: arch.arch-builder
+            npm: arch.arch-builder
+            pixi: arch.arch-builder
         platform:
             - linux/amd64
         candy:
