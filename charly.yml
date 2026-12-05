@@ -914,7 +914,8 @@ charly-cachyos-app:
             - '@github.com/opencharly/layer-gh:v2026.272.0136'
             - '@github.com/opencharly/layer-pre-commit:v2026.274.0641'
             - '@github.com/opencharly/layer-tmux:v2026.272.0425'
-            - '@github.com/opencharly/layer-direnv:v2026.272.0057'
+            # layer-direnv's checks hold in this local venue as well as in an image.
+            - '@github.com/opencharly/layer-direnv:v2026.339.1643'
             - '@github.com/opencharly/layer-gnupg:v2026.272.0138'
             - '@github.com/opencharly/layer-keepassxc:v2026.272.0232'
             - keepassxc-keyring
