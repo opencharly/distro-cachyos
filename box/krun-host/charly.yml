@@ -21,6 +21,11 @@ krun-host:
             `layer-krun` also links `/usr/bin/krun` to its crun, because that is the
             spelling the containerd handler names.
         base: cachyos
+        platform:
+            - linux/amd64
+        merge:
+            auto: false
+            max_mb: 128
         candy:
             - '@github.com/opencharly/layer-containerd/candy/layer-containerd:v2026.318.0946'
             - '@github.com/opencharly/layer-krun:v2026.314.0707'

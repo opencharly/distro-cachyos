@@ -2,6 +2,9 @@ githubrunner:
     candy:
         enabled: true
         base: cachyos
+        merge:
+            auto: false
+            max_mb: 128
         build:
             - pac
         platform:
@@ -23,4 +26,4 @@ githubrunner:
             # Runner Images ship gh; this rootless CachyOS runner must install it.
             - '@github.com/opencharly/layer-gh:v2026.272.0136'
             - '@github.com/opencharly/pod-dbus:v2026.274.0648'
-            - '@github.com/opencharly/layer-container-nesting:v2026.293.1724'
+            - '@github.com/opencharly/layer-container-nesting:v2026.338.0835'

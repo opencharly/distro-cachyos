@@ -4,6 +4,11 @@ cachyos-pacstrap:
         # builder container. Retained for offline / air-gapped builds; the
         # Docker-Hub `cachyos` base is the faster default.
         from: builder:pacstrap
+        platform:
+            - linux/amd64
+        merge:
+            auto: false
+            max_mb: 128
         bootstrap_builder_image: cachyos-pacstrap-builder
         build:
             - pac

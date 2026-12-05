@@ -8,13 +8,14 @@ keepassxc-keyring:
             gpg-agent + ssh-agent + direnv shell hooks. Verifiable: the keepassxc +
             pinentry-qt + secret-tool binaries exist and (at deploy scope)
             FdoSecrets is enabled in keepassxc.ini.
-        # keepassxc, gnupg, direnv moved to standalone repos in the candy de-submodule
-        # cutover → pulled by their @github refs so this locally-vendored layer's deps
-        # still resolve in this repo's namespace.
+        # keepassxc, gnupg and direnv live in their own repositories; this vendored
+        # candy requires them by @github ref, so its dependencies resolve in this
+        # repository's namespace. layer-direnv's checks hold in a local venue as well
+        # as in an image.
         require:
             - '@github.com/opencharly/layer-keepassxc:v2026.272.0232'
             - '@github.com/opencharly/layer-gnupg:v2026.272.0138'
-            - '@github.com/opencharly/layer-direnv:v2026.272.0057'
+            - '@github.com/opencharly/layer-direnv:v2026.339.1643'
         distro:
             arch:
                 package:

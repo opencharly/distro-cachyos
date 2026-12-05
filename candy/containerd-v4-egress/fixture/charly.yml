@@ -5,13 +5,8 @@
 # version-4 config carried as a `config:` step with `validate: containerd_config`.
 # `charly box generate` over this project therefore drives the REAL verb:egress
 # validator and stages the exact bytes it accepted; nothing here builds an image.
-defaults:
-    platform:
-        - linux/amd64
-    tag: auto
-    registry: ghcr.io/example
-    build:
-        - rpm
+default:
+    image_registry: ghcr.io/example
 discover:
     - path: box
       recursive: true
