@@ -30,7 +30,7 @@ import:
     # + the GPU boxes route their pixi/npm/cargo/aur builders to arch.arch-builder
     # / arch.cuda-arch-builder. Candy layers resolve via @github refs (not this
     # namespace). One-directional import — arch imports nothing back.
-    - arch: '@github.com/opencharly/distro-arch:v2026.326.1455'
+    - arch: '@github.com/opencharly/distro-arch:v2026.339.2351'
     # The whisper image + its two beds moved to their owner repo (a bed lives with the
     # thing it tests); imported so this project still selects them in the umbrella roster.
     - pod-whisper: '@github.com/opencharly/pod-whisper:v2026.335.1510'
@@ -40,7 +40,7 @@ import:
     # OpenCL ICD file and the build-time assertions — and NO toolkit, so a class-1 pod
     # (wheel or bundled runtime) pays nothing; a class-2/3 consumer composes
     # `layer-cuda` itself (opencharly/opencharly#1287).
-    - podcdi: '@github.com/opencharly/pod-cdi:v2026.329.2115'
+    - podcdi: '@github.com/opencharly/pod-cdi:v2026.340.0903'
 discover:
     - path: box
       recursive: true
