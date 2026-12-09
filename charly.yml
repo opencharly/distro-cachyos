@@ -39,7 +39,7 @@ import:
     # OpenCL ICD file and the build-time assertions — and NO toolkit, so a class-1 pod
     # (wheel or bundled runtime) pays nothing; a class-2/3 consumer composes
     # `layer-cuda` itself (opencharly/opencharly#1287).
-    - podcdi: '@github.com/opencharly/pod-cdi:v2026.340.0903'
+    - podcdi: '@github.com/opencharly/pod-cdi:v2026.343.1106'
 discover:
     - path: box
       recursive: true
