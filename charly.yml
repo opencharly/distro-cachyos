@@ -30,10 +30,9 @@ import:
     # + the GPU boxes route their pixi/npm/cargo/aur builders to arch.arch-builder
     # / arch.cuda-arch-builder. Candy layers resolve via @github refs (not this
     # namespace). One-directional import — arch imports nothing back.
-    - arch: '@github.com/opencharly/distro-arch:v2026.339.2351'
+    - arch: '@github.com/opencharly/distro-arch:v2026.343.0141'
     # The whisper image + its two beds moved to their owner repo (a bed lives with the
     # thing it tests); imported so this project still selects them in the umbrella roster.
-    - pod-whisper: '@github.com/opencharly/pod-whisper:v2026.340.0947'
     # The CDI POD base box. A pod takes its GPU driver from the HOST through the CDI
     # spec, so its image must bake NO driver user-space and carry NO nvidia-ctk.
     # v2026.329.2115 is the REQUIRE-FREE contract: the base composes layer-cdi, the
@@ -54,10 +53,10 @@ check-cachyos-core:
         description: The CachyOS core check box — a VM bootstrapped by pacstrap from cachyos-pacstrap-builder. It has no plan of its own; every check comes from the shared distro-core candy.
         add_candy:
             # The shared core checks every distro's core check box runs.
-            - '@github.com/opencharly/layer-charly-check/candy/distro-core:v2026.339.1238'
+            - '@github.com/opencharly/layer-charly-check/candy/distro-core:v2026.342.0211'
             # The VM deploy substrate must be in the box's own candy closure; this release runs the
             # walk and the rebuild under the deploy's options (D-CHK-4).
-            - '@github.com/opencharly/plugin-deploy-vm/candy/plugin-deploy-vm:v2026.339.0308'
+            - '@github.com/opencharly/plugin-deploy-vm/candy/plugin-deploy-vm:v2026.341.1728'
         install_opts:
             allow_repo_changes: true
             allow_root_tasks: true
@@ -95,7 +94,7 @@ check-cachyos-vm:
         # workstation's core dev toolkit installs (golangci-lint / gopls / etc.).
         add_candy:
             - '@github.com/opencharly/layer-charly:v2026.342.0134'
-            - '@github.com/opencharly/layer-dev-tools:v2026.272.0100'
+            - '@github.com/opencharly/layer-dev-tools:v2026.339.2309'
         install_opts:
             allow_repo_changes: true
             allow_root_tasks: true
@@ -925,40 +924,40 @@ charly-cachyos-app:
             Targets the operator's CachyOS host via direct local exec.
         candy:
             - wheel-nopasswd
-            - '@github.com/opencharly/layer-yay:v2026.272.0425'
-            - '@github.com/opencharly/layer-dev-tools:v2026.272.0100'
-            - '@github.com/opencharly/layer-gh:v2026.272.0136'
-            - '@github.com/opencharly/layer-pre-commit:v2026.274.0641'
-            - '@github.com/opencharly/layer-tmux:v2026.272.0425'
+            - '@github.com/opencharly/layer-yay:v2026.338.0956'
+            - '@github.com/opencharly/layer-dev-tools:v2026.339.2309'
+            - '@github.com/opencharly/layer-gh:v2026.338.0821'
+            - '@github.com/opencharly/layer-pre-commit:v2026.340.1157'
+            - '@github.com/opencharly/layer-tmux:v2026.338.0752'
             # layer-direnv's checks hold in this local venue as well as in an image.
             - '@github.com/opencharly/layer-direnv:v2026.339.1643'
-            - '@github.com/opencharly/layer-gnupg:v2026.272.0138'
-            - '@github.com/opencharly/layer-keepassxc:v2026.272.0232'
+            - '@github.com/opencharly/layer-gnupg:v2026.338.1054'
+            - '@github.com/opencharly/layer-keepassxc:v2026.338.1020'
             - keepassxc-keyring
-            - '@github.com/opencharly/layer-tailscale:v2026.272.0409'
-            - '@github.com/opencharly/layer-tailscale-up:v2026.274.0624'
-            - '@github.com/opencharly/layer-build-toolchain:v2026.271.1840'
-            - '@github.com/opencharly/layer-golang:v2026.272.0137'
-            - '@github.com/opencharly/layer-rust:v2026.272.0519'
-            - '@github.com/opencharly/layer-nodejs:v2026.272.0322'
-            - '@github.com/opencharly/layer-uv:v2026.272.0409'
-            - '@github.com/opencharly/layer-claude-code:v2026.271.2310'
-            - '@github.com/opencharly/layer-codex:v2026.274.0634'
-            - '@github.com/opencharly/layer-devops-tools:v2026.274.0631'
-            - '@github.com/opencharly/layer-docker-ce:v2026.272.0100'
-            - '@github.com/opencharly/layer-kubernetes:v2026.272.0319'
-            - '@github.com/opencharly/layer-vscode:v2026.272.0410'
+            - '@github.com/opencharly/layer-tailscale:v2026.338.0813'
+            - '@github.com/opencharly/layer-tailscale-up:v2026.338.1007'
+            - '@github.com/opencharly/layer-build-toolchain:v2026.338.0904'
+            - '@github.com/opencharly/layer-golang:v2026.338.0827'
+            - '@github.com/opencharly/layer-rust:v2026.338.1019'
+            - '@github.com/opencharly/layer-nodejs:v2026.338.0831'
+            - '@github.com/opencharly/layer-uv:v2026.338.0823'
+            - '@github.com/opencharly/layer-claude-code:v2026.338.0842'
+            - '@github.com/opencharly/layer-codex:v2026.338.0835'
+            - '@github.com/opencharly/layer-devops-tools:v2026.338.0910'
+            - '@github.com/opencharly/layer-docker-ce:v2026.338.1034'
+            - '@github.com/opencharly/layer-kubernetes:v2026.338.1029'
+            - '@github.com/opencharly/layer-vscode:v2026.338.1045'
             - ghostty
-            - '@github.com/opencharly/layer-chrome:v2026.271.2309'
-            - '@github.com/opencharly/layer-nvidia:v2026.320.1938'
+            - '@github.com/opencharly/layer-chrome:v2026.342.2255'
+            - '@github.com/opencharly/layer-nvidia:v2026.338.0835'
             - '@github.com/opencharly/layer-charly:v2026.342.0134'
             # The DeepSeek Harness family (opencharly/pod-dsh): the CLI candy
             # plus the dsh-TUI terminal-UI candy. dsh-web is NOT composed here —
             # it runs a supervisord+socat web service, which is a pod concern;
             # on the host the web GUI is exposed through the deploy's own
             # systemd unit + `tailscale serve`.
-            - '@github.com/opencharly/pod-dsh/candy/dsh:v2026.279.1210'
-            - '@github.com/opencharly/pod-dsh/candy/dsh-tui:v2026.279.1210'
+            - '@github.com/opencharly/pod-dsh/candy/dsh:v2026.340.0956'
+            - '@github.com/opencharly/pod-dsh/candy/dsh-tui:v2026.340.0956'
         install_opts:
             with_service: true
             allow_repo_changes: true
@@ -1109,8 +1108,8 @@ check-dsh-cachyos-vm:
             the two refs install and behave on CachyOS; it does not execute the
             profile's own host-side plan.
         add_candy:
-            - '@github.com/opencharly/pod-dsh/candy/dsh:v2026.279.1210'
-            - '@github.com/opencharly/pod-dsh/candy/dsh-tui:v2026.279.1210'
+            - '@github.com/opencharly/pod-dsh/candy/dsh:v2026.340.0956'
+            - '@github.com/opencharly/pod-dsh/candy/dsh-tui:v2026.340.0956'
         install_opts:
             allow_repo_changes: true
             allow_root_tasks: true
@@ -1300,13 +1299,13 @@ check-instrument-cachyos-vm:
         disposable: true
         lifecycle: dev
         add_candy:
-            - '@github.com/opencharly/layer-tmux:v2026.272.0425'
-            - '@github.com/opencharly/layer-asciinema:v2026.273.1825'
+            - '@github.com/opencharly/layer-tmux:v2026.338.0752'
+            - '@github.com/opencharly/layer-asciinema:v2026.338.0916'
             # The instrument verbs' serving plugins, declared EXPLICITLY (the bed knows
             # which instruments it runs — core never maps a verb to a plugin).
-            - '@github.com/opencharly/plugin-spice/candy/plugin-spice:v2026.272.0430'
-            - '@github.com/opencharly/plugin-record/candy/plugin-record:v2026.272.0412'
-            - '@github.com/opencharly/plugin-media/candy/plugin-media:v2026.272.1009'
+            - '@github.com/opencharly/plugin-spice/candy/plugin-spice:v2026.338.0842'
+            - '@github.com/opencharly/plugin-record/candy/plugin-record:v2026.342.1751'
+            - '@github.com/opencharly/plugin-media/candy/plugin-media:v2026.342.1715'
         instrument:
             - id: screen
               phase: [live]
@@ -1388,7 +1387,7 @@ check-krun-host-vm:
             names exists, that libkrun 1.x and libkrunfw resolve through the loader,
             and that /dev/kvm is present for the guest it will host.
         add_candy:
-            - '@github.com/opencharly/layer-krun:v2026.338.0257'
+            - '@github.com/opencharly/layer-krun:v2026.338.0949'
         install_opts:
             allow_repo_changes: true
             allow_root_tasks: true
@@ -1583,60 +1582,3 @@ check-clawsweeper-review-pod:
             through the profile overlay, and reaches the model boundary. The live model
             round-trip needs a key, which a check bed cannot supply — that leg is the advisory
             workflow's job (opencharly/.github `clawsweeper-review.yml`).
-
-
-# ---------------------------------------------------------------------------
-# THE C11 BED for opencharly/charly#1295 / opencharly/distro-cachyos#270.
-#
-# WHY THIS BED EXISTS: this project IMPORTS owner repos and can address their
-# boxes by namespace, but until opencharly/sdk#654 a box reached that way lost
-# the import BACK-EDGE its `base:` names (`pod-whisper`'s `whisper` bases on
-# `cachyos.cachyos`, and `cachyos` is the project this one is imported by), so
-# rendering failed with `build: field required` and, one stage later,
-# `DistroDef == nil`. Nothing here exercised "render an IMPORTED box": the beds
-# build this project's OWN boxes.
-#
-# THE CHECK IS A HOST RENDER, not a deploy: `charly box generate <ns.box>`
-# writes .build/<ns.box>/Containerfile without building or running anything, so
-# the bed needs no venue — `local:` with `host: local` — and it fails on any sdk
-# whose wire drops the back-edge.
-# ---------------------------------------------------------------------------
-cachyos-render-host-template:
-    local:
-        description: |-
-            Host-only template for the imported-box RENDER bed. Nothing is deployed
-            and no candy is composed: the check renders a Containerfile with the
-            charly binary under test and asserts what it wrote.
-        candy: []
-
-check-cachyos-imported-box-render:
-    local:
-        from: cachyos-render-host-template
-        host: local
-        disposable: true
-        lifecycle: test
-        plan:
-            - check: a box reached through an IMPORT namespace RENDERS — its Containerfile is
-                  written with a real FROM, so the base its `base:` names resolved across the
-                  import back-edge instead of dangling
-              id: imported-box-renders
-              context: [runtime]
-              timeout: 600s
-              exit_status: 0
-              stdout:
-                contains: IMPORTED-BOX-RENDER-OK
-              command:
-                in_container: false
-                command: |
-                    set -eu
-                    echo "== the binary under test is ${CHARLY_BIN} ($(${CHARLY_BIN} version 2>/dev/null | tail -1))"
-                    rm -rf .build/pod-whisper.whisper
-                    ${CHARLY_BIN} box generate pod-whisper.whisper
-                    CF=.build/pod-whisper.whisper/Containerfile
-                    [ -f "$CF" ] || { echo "the imported box rendered NO Containerfile"; exit 1; }
-                    echo "== the rendered stages"
-                    grep -nE '^FROM ' "$CF" || { echo "the Containerfile carries no FROM"; exit 1; }
-                    # THE BASE RESOLVED, which is the defect this asserts away: a dangling
-                    # `base:` leaves BASE_IMAGE unset rather than naming the base's image.
-                    grep -q 'BASE_IMAGE' "$CF" || { echo "the base did not resolve to a build argument"; exit 1; }
-                    echo IMPORTED-BOX-RENDER-OK

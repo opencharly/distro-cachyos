@@ -4,9 +4,10 @@
 # depending on the box's (host-dependent) gateway resolver.
 crabbox-nesting-dns:
     candy:
-        volume:
-            - name: cbx-storage
-              path: /home/user/.crabbox-storage
+        mount:
+            cbx-storage:
+                path: /home/user/.crabbox-storage
+                lease: exclusive
         description: |
             Bakes a working resolver AND a private UTS namespace into the nested
             rootless podman via a containers.conf drop-in

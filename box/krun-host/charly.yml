@@ -27,7 +27,7 @@ krun-host:
             auto: false
             max_mb: 128
         candy:
-            - '@github.com/opencharly/layer-containerd/candy/layer-containerd:v2026.318.0946'
+            - '@github.com/opencharly/layer-containerd/candy/layer-containerd:v2026.338.0812'
             - '@github.com/opencharly/layer-krun:v2026.338.0949'
         plan:
             # The two checks that can FAIL for the defect this box exists to prevent.

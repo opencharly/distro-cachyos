@@ -8,6 +8,6 @@ crabbox:
             auto: false
             max_mb: 128
         candy:
-            - '@github.com/opencharly/layer-agent-forwarding:v2026.274.0608'
-            - '@github.com/opencharly/layer-crabbox:v2026.293.1001'
-            - '@github.com/opencharly/plugin-crabbox/candy/plugin-crabbox:v2026.293.1011'
+            - '@github.com/opencharly/layer-agent-forwarding:v2026.338.1049'
+            - '@github.com/opencharly/layer-crabbox:v2026.338.0844'
+            - '@github.com/opencharly/plugin-crabbox/candy/plugin-crabbox:v2026.338.0752'

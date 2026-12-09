@@ -17,13 +17,13 @@ githubrunner:
             # The skill carrier this image owns its skill in — see candy/cachyos-os-skills/charly.yml
             - cachyos-os-skills
 
-            - '@github.com/opencharly/layer-agent-forwarding:v2026.274.0608'
-            - '@github.com/opencharly/pod-github-runner:v2026.342.1001'
+            - '@github.com/opencharly/layer-agent-forwarding:v2026.338.1049'
+            - '@github.com/opencharly/pod-github-runner:v2026.343.0157'
             - '@github.com/opencharly/layer-charly:v2026.342.0134'
             # gh: the org's pr-validator workflow drives `gh api/pr comment/pr merge`
             # (opencharly/.github/.github/workflows/pr-validator.yml) and the runner
             # is where it runs once vars.REVIEW_RUNNER_LABEL points here. GitHub
             # Runner Images ship gh; this rootless CachyOS runner must install it.
-            - '@github.com/opencharly/layer-gh:v2026.272.0136'
+            - '@github.com/opencharly/layer-gh:v2026.338.0821'
             - '@github.com/opencharly/pod-dbus:v2026.338.0839'
-            - '@github.com/opencharly/layer-container-nesting:v2026.338.0835'
+            - '@github.com/opencharly/layer-container-nesting:v2026.342.2201'
