@@ -7,8 +7,8 @@ crabbox-nesting-dns:
         mount:
             cbx-storage:
                 path: /home/user/.crabbox-storage
-                # The nested store is this box's own: the retired volume list's
-                # un-set sharing meant exclusive, and nothing shares it.
+                # The nested store is this box's own; nothing shares it, so the
+                # writer's lease is exclusive.
                 lease: exclusive
         description: |
             Bakes a working resolver AND a private UTS namespace into the nested
