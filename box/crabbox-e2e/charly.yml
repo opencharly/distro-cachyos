@@ -11,6 +11,6 @@ crabbox-e2e:
             - '@github.com/opencharly/layer-agent-forwarding:v2026.338.1049'
             - '@github.com/opencharly/layer-crabbox:v2026.338.0844'
             - '@github.com/opencharly/plugin-crabbox/candy/plugin-crabbox:v2026.338.0752'
-            - '@github.com/opencharly/pod-crabbox-coordinator:v2026.338.0910'
+            - '@github.com/opencharly/pod-crabbox-coordinator:v2026.343.0931'
             - '@github.com/opencharly/layer-container-nesting:v2026.342.2201'
             - crabbox-nesting-dns
