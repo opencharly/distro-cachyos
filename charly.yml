@@ -30,7 +30,7 @@ import:
     # + the GPU boxes route their pixi/npm/cargo/aur builders to arch.arch-builder
     # / arch.cuda-arch-builder. Candy layers resolve via @github refs (not this
     # namespace). One-directional import — arch imports nothing back.
-    - arch: '@github.com/opencharly/distro-arch:v2026.339.2351'
+    - arch: '@github.com/opencharly/distro-arch:v2026.343.0141'
     # The whisper image + its two beds moved to their owner repo (a bed lives with the
     # thing it tests); imported so this project still selects them in the umbrella roster.
     - pod-whisper: '@github.com/opencharly/pod-whisper:v2026.340.0947'
@@ -949,7 +949,7 @@ charly-cachyos-app:
             - '@github.com/opencharly/layer-kubernetes:v2026.272.0319'
             - '@github.com/opencharly/layer-vscode:v2026.272.0410'
             - ghostty
-            - '@github.com/opencharly/layer-chrome:v2026.271.2309'
+            - '@github.com/opencharly/layer-chrome:v2026.342.2255'
             - '@github.com/opencharly/layer-nvidia:v2026.320.1938'
             - '@github.com/opencharly/layer-charly:v2026.342.0134'
             # The DeepSeek Harness family (opencharly/pod-dsh): the CLI candy
