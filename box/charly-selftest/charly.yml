@@ -9,6 +9,6 @@ charly-selftest:
         build:
             - pac
         candy:
-            - '@github.com/opencharly/pod-charly-mcp:v2026.274.0406'
-            - '@github.com/opencharly/layer-container-nesting:v2026.338.0835'
-            - '@github.com/opencharly/layer-claude-code:v2026.271.2310'
+            - '@github.com/opencharly/pod-charly-mcp:v2026.343.0120'
+            - '@github.com/opencharly/layer-container-nesting:v2026.342.2201'
+            - '@github.com/opencharly/layer-claude-code:v2026.338.0842'

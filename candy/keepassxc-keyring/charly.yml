@@ -13,8 +13,8 @@ keepassxc-keyring:
         # repository's namespace. layer-direnv's checks hold in a local venue as well
         # as in an image.
         require:
-            - '@github.com/opencharly/layer-keepassxc:v2026.272.0232'
-            - '@github.com/opencharly/layer-gnupg:v2026.272.0138'
+            - '@github.com/opencharly/layer-keepassxc:v2026.338.1020'
+            - '@github.com/opencharly/layer-gnupg:v2026.338.1054'
             - '@github.com/opencharly/layer-direnv:v2026.339.1643'
         distro:
             arch:

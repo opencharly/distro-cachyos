@@ -23,4 +23,4 @@ clawsweeper-review:
             # This release declares the candy's `arch:` package set, so its dependencies
             # install on this base, and its read-only checks run as the image user, so they
             # pass in a check-box container that grants no sudo.
-            - '@github.com/opencharly/layer-clawsweeper/candy/clawsweeper-review:v2026.339.1745'
+            - '@github.com/opencharly/layer-clawsweeper/candy/clawsweeper-review:v2026.341.1801'
