@@ -22,6 +22,7 @@
 #  Directly buildable: `charly box build cachyos` (from the parent repo:
 #  `charly -C box/cachyos box build cachyos`; anywhere:
 #  `charly --repo opencharly/distro-cachyos box build cachyos`).
+repo: github.com/opencharly/distro-cachyos
 default:
     image_registry: ghcr.io/opencharly
 import:
@@ -30,7 +31,7 @@ import:
     # + the GPU boxes route their pixi/npm/cargo/aur builders to arch.arch-builder
     # / arch.cuda-arch-builder. Candy layers resolve via @github refs (not this
     # namespace). One-directional import — arch imports nothing back.
-    - arch: '@github.com/opencharly/distro-arch:v2026.343.0141'
+    arch: '@github.com/opencharly/distro-arch:v2026.343.0141'
     # The whisper image + its two beds moved to their owner repo (a bed lives with the
     # thing it tests); imported so this project still selects them in the umbrella roster.
     # The CDI POD base box. A pod takes its GPU driver from the HOST through the CDI
@@ -39,12 +40,8 @@ import:
     # OpenCL ICD file and the build-time assertions — and NO toolkit, so a class-1 pod
     # (wheel or bundled runtime) pays nothing; a class-2/3 consumer composes
     # `layer-cuda` itself (opencharly/opencharly#1287).
-    - podcdi: '@github.com/opencharly/pod-cdi:v2026.343.1106'
-discover:
-    - path: box
-      recursive: true
-    - path: candy
-      recursive: true
+    podcdi: '@github.com/opencharly/pod-cdi:v2026.343.1106'
+discover: [box, candy]
 check-cachyos-core:
     vm:
         from: cachyos-vm
